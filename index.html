@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>海怡半島美暉閣 · 實時巴士到站</title>
+  <style type="text/css">
+    * {
+      box-sizing: border-box;
+      -webkit-box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: "PingFang HK", "Noto Sans CJK TC", "Heiti TC", "Microsoft JhengHei", "Hiragino Sans GB", Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 8px 10px 10px 10px;
+    }
+
+    /* Header */
+    .header-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 3px solid #000000;
+    }
+
+    .header-left {
+      text-align: left;
+      vertical-align: bottom;
+      padding-bottom: 6px;
+    }
+
+    .header-right {
+      text-align: right;
+      vertical-align: bottom;
+      padding-bottom: 6px;
+      white-space: nowrap;
+      width: 150px;
+    }
+
+    .stop-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 1.15;
+      letter-spacing: 0.5px;
+    }
+
+    .stop-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: #333333;
+      line-height: 1.3;
+    }
+
+    .clock {
+      font-size: 30px;
+      font-weight: bold;
+      line-height: 1;
+      font-family: "Courier New", Courier, monospace;
+      letter-spacing: 1px;
+    }
+
+    .update-status {
+      margin-top: 3px;
+      font-size: 12px;
+      color: #222222;
+      line-height: 1.2;
+    }
+
+    /* Control bar */
+    .toolbar-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 1px solid #000000;
+    }
+
+    .toolbar-left {
+      text-align: left;
+      vertical-align: middle;
+      padding: 5px 0;
+      font-size: 13px;
+      color: #222222;
+    }
+
+    .toolbar-right {
+      text-align: right;
+      vertical-align: middle;
+      padding: 5px 0;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.2;
+      color: #000000;
+      background-color: #ffffff;
+      border: 2px solid #000000;
+      border-radius: 3px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .btn-invert {
+      color: #ffffff;
+      background-color: #000000;
+    }
+
+    .btn-disabled {
+      color: #555555;
+      border-color: #555555;
+      background-color: #ffffff;
+    }
+
+    /* Notice banner for offline / retry */
+    .notice {
+      display: none;
+      margin-top: 6px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #000000;
+      background-color: #ffffff;
+      border: 2px dashed #000000;
+    }
+
+    /* Bus table */
+    .bus-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .bus-table td {
+      border-bottom: 1px solid #444444;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+
+    .bus-row-active td {
+      padding: 6px 4px;
+    }
+
+    .bus-row-inactive td {
+      padding: 4px 4px;
+      border-bottom: 1px solid #999999;
+    }
+
+    .bus-row-divider td {
+      padding: 4px 4px 3px 4px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #333333;
+      border-top: 2px solid #000000;
+      border-bottom: 1px solid #000000;
+      background-color: #ffffff;
+    }
+
+    .col-route {
+      width: 78px;
+      text-align: left;
+    }
+
+    .col-dest {
+      text-align: left;
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+
+    .col-eta1 {
+      width: 104px;
+      text-align: right;
+    }
+
+    .col-eta2 {
+      width: 84px;
+      text-align: right;
+    }
+
+    .col-eta3 {
+      width: 84px;
+      text-align: right;
+    }
+
+    /* Route badge */
+    .route-badge {
+      display: inline-block;
+      width: 68px;
+      padding: 4px 0;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.1;
+      border-radius: 3px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .route-badge-active {
+      background-color: #000000;
+      color: #ffffff;
+      border: 2px solid #000000;
+    }
+
+    .route-badge-inactive {
+      background-color: #ffffff;
+      color: #444444;
+      border: 2px solid #666666;
+      padding: 2px 0;
+      font-size: 17px;
+    }
+
+    /* Destination */
+    .dest-name {
+      font-size: 17px;
+      font-weight: bold;
+      line-height: 1.2;
+      color: #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dest-name-inactive {
+      font-size: 15px;
+      font-weight: normal;
+      color: #444444;
+    }
+
+    .dest-meta {
+      margin-top: 2px;
+      font-size: 11px;
+      color: #333333;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dest-meta-inactive {
+      color: #555555;
+    }
+
+    /* ETA cells */
+    .eta-main-1 {
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1.1;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    .eta-main-sub {
+      font-size: 17px;
+      font-weight: bold;
+      line-height: 1.15;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    .eta-unit {
+      font-size: 13px;
+      font-weight: bold;
+      margin-left: 1px;
+    }
+
+    .eta-arriving {
+      display: inline-block;
+      padding: 1px 5px;
+      font-size: 17px;
+      font-weight: bold;
+      background-color: #000000;
+      color: #ffffff;
+      border-radius: 2px;
+    }
+
+    .eta-time {
+      margin-top: 2px;
+      font-size: 12px;
+      color: #222222;
+      line-height: 1.1;
+      white-space: nowrap;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .co-tag {
+      display: inline-block;
+      margin-left: 2px;
+      padding: 0 2px;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1.2;
+      font-family: "PingFang HK", "Noto Sans CJK TC", sans-serif;
+      border: 1px solid #000000;
+      color: #000000;
+      background-color: #ffffff;
+    }
+
+    .co-tag-kmb {
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    .rmk-tag {
+      display: inline-block;
+      margin-left: 2px;
+      padding: 0 2px;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1.2;
+      font-family: "PingFang HK", "Noto Sans CJK TC", sans-serif;
+      border: 1px solid #333333;
+      color: #000000;
+    }
+
+    .eta-empty {
+      text-align: right;
+      font-size: 13px;
+      color: #444444;
+      white-space: nowrap;
+    }
+
+    .eta-empty-note {
+      font-size: 11px;
+      color: #555555;
+      margin-left: 4px;
+    }
+
+    .eta-dash {
+      font-size: 15px;
+      color: #777777;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 2px solid #000000;
+      font-size: 11px;
+      color: #333333;
+      line-height: 1.35;
+    }
+
+    /* Compact layout for narrow screens (e.g. phones or very small Kindles) */
+    @media screen and (max-width: 520px) {
+      .page {
+        padding: 6px 6px 8px 6px;
+      }
+      .stop-title {
+        font-size: 20px;
+      }
+      .clock {
+        font-size: 24px;
+      }
+      .header-right {
+        width: 118px;
+      }
+      .col-route {
+        width: 62px;
+      }
+      .route-badge {
+        width: 56px;
+        font-size: 17px;
+      }
+      .route-badge-inactive {
+        font-size: 15px;
+      }
+      .col-eta1 {
+        width: 82px;
+      }
+      .col-eta2 {
+        width: 66px;
+      }
+      .col-eta3 {
+        width: 66px;
+      }
+      .dest-name {
+        font-size: 15px;
+      }
+      .eta-main-1 {
+        font-size: 18px;
+      }
+      .eta-main-sub {
+        font-size: 15px;
+      }
+      .eta-time {
+        font-size: 11px;
+      }
+      .btn {
+        padding: 4px 7px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <table class="header-table" cellpadding="0" cellspacing="0">
+      <tr>
+        <td class="header-left">
+          <h1 class="stop-title">海怡半島美暉閣</h1>
+          <div class="stop-sub">全部 13 條路線 · 城巴 002262 ／ 九巴 96BA48FF</div>
+        </td>
+        <td class="header-right">
+          <div id="clock" class="clock">--:--</div>
+          <div id="status" class="update-status">正在載入...</div>
+        </td>
+      </tr>
+    </table>
+
+    <table class="toolbar-table" cellpadding="0" cellspacing="0">
+      <tr>
+        <td class="toolbar-left" id="summary">載入 13 條路線中...</td>
+        <td class="toolbar-right">
+          <button type="button" id="btn-sort" class="btn">有車置頂</button>
+          <button type="button" id="btn-refresh" class="btn btn-invert">刷新</button>
+        </td>
+      </tr>
+    </table>
+
+    <div id="notice" class="notice"></div>
+
+    <table class="bus-table" cellpadding="0" cellspacing="0">
+      <colgroup>
+        <col class="col-route">
+        <col class="col-dest">
+        <col class="col-eta1">
+        <col class="col-eta2">
+        <col class="col-eta3">
+      </colgroup>
+      <tbody id="bus-list">
+        <tr class="bus-row-active">
+          <td colspan="5" style="text-align:center; padding:24px 8px; font-size:16px;">正在讀取城巴及九巴實時到站資料...</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      資料來源：城巴 (002262) 及九巴 (96BA48FFCBDB7791) 實時開放數據 · 聯營線標示 <span class="co-tag">城</span> 城巴 / <span class="co-tag co-tag-kmb">九</span> 九巴 · 每 30 秒及 Kindle 喚醒時自動刷新
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    (function () {
+      'use strict';
+
+      var CTB_STOP_ID = '002262';
+      var KMB_STOP_ID = '96BA48FFCBDB7791';
+      var CTB_API_BASE = 'https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/' + CTB_STOP_ID + '/';
+      var KMB_API_URL = 'https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/' + KMB_STOP_ID;
+
+      var AUTO_REFRESH_MS = 30000;
+      var HEARTBEAT_MS = 5000;
+      var WAKE_JUMP_MS = 15000;
+      var REQUEST_TIMEOUT_MS = 10000;
+      var MAX_CONCURRENT_CTB = 4;
+      var STALE_DATA_MAX_MS = 300000;
+      var RETRY_DELAYS = [3000, 5000, 8000];
+      var SORT_STORAGE_KEY = 'meifai_sort_active_first';
+
+      // All 13 franchised bus routes stopping at Mei Fai Court South Horizons (CTB 002262 / KMB 96BA48FFCBDB7791)
+      var ROUTES = [
+        { route: '90B',  dest: '金鐘(東)',          joint: false, bay: '站1', note: '經香港仔',        offNote: '' },
+        { route: '95C',  dest: '置富花園',          joint: false, bay: '站1', note: '循環線',          offNote: '' },
+        { route: '595',  dest: '石排灣',            joint: false, bay: '站1', note: '循環線·經香港仔', offNote: '' },
+        { route: '592',  dest: '銅鑼灣(摩頓台)',    joint: false, bay: '站2', note: '香港仔隧道',      offNote: '' },
+        { route: '99',   dest: '筲箕灣',            joint: false, bay: '站2', note: '22:00後不停此站', offNote: '22:00後不停' },
+        { route: '99X',  dest: '西灣河',            joint: false, bay: '站2', note: '平日早繁',        offNote: '平日早繁' },
+        { route: '171',  dest: '荔枝角',            joint: true,  bay: '站3', note: '城巴/九巴聯營',   offNote: '尾班不經/收車' },
+        { route: '171P', dest: '荔枝角',            joint: true,  bay: '站3', note: '聯營·平日早繁',   offNote: '平日早繁' },
+        { route: '671',  dest: '鑽石山站',          joint: true,  bay: '站3', note: '城巴/九巴聯營',   offNote: '' },
+        { route: '671X', dest: '鑽石山站',          joint: true,  bay: '站3', note: '聯營·平日早繁',   offNote: '平日早繁' },
+        { route: 'X970', dest: '長沙灣(甘泉街)',    joint: false, bay: '站3', note: '平日早繁',        offNote: '平日早繁' },
+        { route: 'A10',  dest: '機場(經港珠澳口岸)', joint: false, bay: '站3', note: '城巴機場快線',   offNote: '' },
+        { route: 'NA10', dest: '港珠澳口岸／機場',   joint: false, bay: '站3', note: '清晨通宵線',     offNote: '清晨班次' }
+      ];
+
+      var elClock = document.getElementById('clock');
+      var elStatus = document.getElementById('status');
+      var elSummary = document.getElementById('summary');
+      var elNotice = document.getElementById('notice');
+      var elBusList = document.getElementById('bus-list');
+      var btnSort = document.getElementById('btn-sort');
+      var btnRefresh = document.getElementById('btn-refresh');
+
+      var sortActiveFirst = loadSortPref();
+      var routeState = {};
+      var activeXhrs = [];
+      var currentFetchId = 0;
+      var isFetching = false;
+      var lastFetchStart = 0;
+      var lastFetchDone = 0;
+      var lastSuccessTime = 0;
+      var lastHeartbeat = new Date().getTime();
+      var clockOffsetMs = 0;
+      var hasServerTime = false;
+      var retryCount = 0;
+      var retryTimer = null;
+      var lastClockText = '';
+      var lastTableHtml = '';
+
+      function initRouteState() {
+        var i;
+        for (i = 0; i < ROUTES.length; i++) {
+          routeState[ROUTES[i].route] = {
+            etas: [],
+            dest: ROUTES[i].dest,
+            ctbOk: false,
+            kmbOk: !ROUTES[i].joint,
+            updatedAt: 0,
+            hasLoadedOnce: false
+          };
+        }
+      }
+
+      function loadSortPref() {
+        try {
+          if (window.localStorage) {
+            var val = window.localStorage.getItem(SORT_STORAGE_KEY);
+            if (val === '0') {
+              return false;
+            }
+            if (val === '1') {
+              return true;
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors on restricted browsers
+        }
+        return true;
+      }
+
+      function saveSortPref(val) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(SORT_STORAGE_KEY, val ? '1' : '0');
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function pad2(num) {
+        return num < 10 ? '0' + num : '' + num;
+      }
+
+      function escapeHtml(str) {
+        if (!str) {
+          return '';
+        }
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getNowMs() {
+        return new Date().getTime() + clockOffsetMs;
+      }
+
+      function formatHkTime(ms) {
+        var hk = new Date(ms + 8 * 3600 * 1000);
+        return pad2(hk.getUTCHours()) + ':' + pad2(hk.getUTCMinutes());
+      }
+
+      // Pure ES5 ISO-8601 date parser (safe on legacy Kindle WebKit)
+      function parseIsoDate(str) {
+        if (!str || typeof str !== 'string') {
+          return NaN;
+        }
+        var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))?$/.exec(str);
+        if (!m) {
+          return NaN;
+        }
+        var year = parseInt(m[1], 10);
+        var month = parseInt(m[2], 10) - 1;
+        var day = parseInt(m[3], 10);
+        var hour = parseInt(m[4], 10);
+        var min = parseInt(m[5], 10);
+        var sec = parseInt(m[6], 10);
+        var utcMs = Date.UTC(year, month, day, hour, min, sec);
+        if (m[7] && m[7] !== 'Z') {
+          var sign = m[8] === '+' ? 1 : -1;
+          var offH = parseInt(m[9], 10);
+          var offM = parseInt(m[10], 10);
+          utcMs -= sign * (offH * 60 + offM) * 60 * 1000;
+        }
+        return utcMs;
+      }
+
+      function updateServerClock(generatedTimestamp) {
+        var serverMs = parseIsoDate(generatedTimestamp);
+        if (!isNaN(serverMs)) {
+          clockOffsetMs = serverMs - new Date().getTime();
+          hasServerTime = true;
+        }
+      }
+
+      function updateClockDisplay() {
+        var text = formatHkTime(getNowMs());
+        if (text !== lastClockText) {
+          elClock.innerHTML = text;
+          lastClockText = text;
+        }
+      }
+
+      function setStatus(text) {
+        elStatus.innerHTML = escapeHtml(text);
+      }
+
+      function showNotice(text) {
+        if (!text) {
+          elNotice.style.display = 'none';
+          elNotice.innerHTML = '';
+        } else {
+          elNotice.innerHTML = escapeHtml(text);
+          elNotice.style.display = 'block';
+        }
+      }
+
+      function updateSortButton() {
+        btnSort.innerHTML = sortActiveFirst ? '有車置頂' : '固定排序';
+        if (sortActiveFirst) {
+          btnSort.className = 'btn btn-invert';
+        } else {
+          btnSort.className = 'btn';
+        }
+      }
+
+      function updateRefreshButton(loading) {
+        if (loading) {
+          btnRefresh.innerHTML = '更新中';
+          btnRefresh.className = 'btn btn-disabled';
+        } else {
+          btnRefresh.innerHTML = '刷新';
+          btnRefresh.className = 'btn btn-invert';
+        }
+      }
+
+      function normalizeRemark(rmk) {
+        if (!rmk) {
+          return '';
+        }
+        if (rmk.indexOf('最後') !== -1 || rmk.indexOf('尾班') !== -1) {
+          return '尾班';
+        }
+        if (rmk.indexOf('原定') !== -1 || rmk.indexOf('預定') !== -1) {
+          return '預定';
+        }
+        return '';
+      }
+
+      function cleanDest(dest, fallback) {
+        if (!dest) {
+          return fallback;
+        }
+        var d = String(dest).replace(/^\s+|\s+$/g, '');
+        if (!d) {
+          return fallback;
+        }
+        return d;
+      }
+
+      function removeActiveXhr(xhr) {
+        var i;
+        for (i = activeXhrs.length - 1; i >= 0; i--) {
+          if (activeXhrs[i] === xhr) {
+            activeXhrs.splice(i, 1);
+            break;
+          }
+        }
+      }
+
+      function abortActiveRequests() {
+        var i;
+        for (i = 0; i < activeXhrs.length; i++) {
+          try {
+            activeXhrs[i].abort();
+          } catch (e) {
+            // Ignore abort error
+          }
+        }
+        activeXhrs = [];
+      }
+
+      function clearRetryTimer() {
+        if (retryTimer !== null) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+      }
+
+      function xhrGetJson(url, fetchId, callback) {
+        var xhr = new XMLHttpRequest();
+        var finished = false;
+        var timerId = null;
+
+        function finish(err, data) {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          if (timerId !== null) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+          removeActiveXhr(xhr);
+          if (fetchId !== currentFetchId) {
+            return;
+          }
+          callback(err, data);
+        }
+
+        activeXhrs.push(xhr);
+
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) {
+            return;
+          }
+          if (xhr.status >= 200 && xhr.status < 300) {
+            var parsed = null;
+            try {
+              parsed = JSON.parse(xhr.responseText);
+            } catch (e) {
+              finish('PARSE_ERROR', null);
+              return;
+            }
+            finish(null, parsed);
+          } else {
+            finish('HTTP_' + xhr.status, null);
+          }
+        };
+
+        xhr.onerror = function () {
+          finish('NETWORK_ERROR', null);
+        };
+
+        try {
+          xhr.open('GET', url, true);
+          xhr.send(null);
+        } catch (e) {
+          finish('SEND_ERROR', null);
+          return;
+        }
+
+        timerId = setTimeout(function () {
+          try {
+            xhr.abort();
+          } catch (e) {
+            // Ignore
+          }
+          finish('TIMEOUT', null);
+        }, REQUEST_TIMEOUT_MS);
+      }
+
+      function mergeEtasForRoute(routeInfo, ctbItems, kmbItems, nowMs) {
+        var combined = [];
+        var i, item, ms, rmk;
+        var latestDest = '';
+
+        if (ctbItems && ctbItems.length) {
+          for (i = 0; i < ctbItems.length; i++) {
+            item = ctbItems[i];
+            if (!item) {
+              continue;
+            }
+            if (item.dir && item.dir !== 'O') {
+              continue;
+            }
+            if (!latestDest && item.dest_tc) {
+              latestDest = item.dest_tc;
+            }
+            if (!item.eta) {
+              continue;
+            }
+            ms = parseIsoDate(item.eta);
+            if (isNaN(ms)) {
+              continue;
+            }
+            if (ms < nowMs - 90000) {
+              continue;
+            }
+            rmk = normalizeRemark(item.rmk_tc);
+            combined.push({
+              ms: ms,
+              co: 'CTB',
+              rmk: rmk
+            });
+          }
+        }
+
+        if (kmbItems && kmbItems.length) {
+          for (i = 0; i < kmbItems.length; i++) {
+            item = kmbItems[i];
+            if (!item) {
+              continue;
+            }
+            if (!latestDest && item.dest_tc) {
+              latestDest = item.dest_tc;
+            }
+            if (!item.eta) {
+              continue;
+            }
+            ms = parseIsoDate(item.eta);
+            if (isNaN(ms)) {
+              continue;
+            }
+            if (ms < nowMs - 90000) {
+              continue;
+            }
+            rmk = normalizeRemark(item.rmk_tc);
+            combined.push({
+              ms: ms,
+              co: 'KMB',
+              rmk: rmk
+            });
+          }
+        }
+
+        // Sort ascending by arrival timestamp
+        combined.sort(function (a, b) {
+          return a.ms - b.ms;
+        });
+
+        // Deduplicate entries from same operator within 45s (e.g. KMB service_type 1 & 2)
+        var deduped = [];
+        var j, isDup;
+        for (i = 0; i < combined.length; i++) {
+          isDup = false;
+          for (j = deduped.length - 1; j >= 0; j--) {
+            if (deduped[j].co === combined[i].co && Math.abs(combined[i].ms - deduped[j].ms) <= 45000) {
+              if (!deduped[j].rmk && combined[i].rmk) {
+                deduped[j].rmk = combined[i].rmk;
+              }
+              isDup = true;
+              break;
+            }
+          }
+          if (!isDup) {
+            deduped.push(combined[i]);
+          }
+          if (deduped.length >= 3) {
+            break;
+          }
+        }
+
+        return {
+          etas: deduped,
+          dest: cleanDest(latestDest, routeInfo.dest)
+        };
+      }
+
+      function renderEtaCell(eta, isFirst, showOperator, nowMs) {
+        if (!eta) {
+          return '<span class="eta-dash">—</span>';
+        }
+        var diffSec = Math.floor((eta.ms - nowMs) / 1000);
+        var mainHtml;
+        if (diffSec < 60) {
+          mainHtml = '<span class="eta-arriving">即將</span>';
+        } else {
+          var mins = Math.floor(diffSec / 60);
+          var cls = isFirst ? 'eta-main-1' : 'eta-main-sub';
+          mainHtml = '<div class="' + cls + '">' + mins + '<span class="eta-unit">分</span></div>';
+        }
+
+        var subParts = [formatHkTime(eta.ms)];
+        if (showOperator) {
+          if (eta.co === 'KMB') {
+            subParts.push('<span class="co-tag co-tag-kmb">九</span>');
+          } else {
+            subParts.push('<span class="co-tag">城</span>');
+          }
+        }
+        if (eta.rmk) {
+          subParts.push('<span class="rmk-tag">' + escapeHtml(eta.rmk) + '</span>');
+        }
+
+        return mainHtml + '<div class="eta-time">' + subParts.join('') + '</div>';
+      }
+
+      function renderTable() {
+        var nowMs = getNowMs();
+        updateClockDisplay();
+
+        var activeList = [];
+        var inactiveList = [];
+        var i, info, st, hasEta;
+
+        for (i = 0; i < ROUTES.length; i++) {
+          info = ROUTES[i];
+          st = routeState[info.route];
+          hasEta = st && st.etas && st.etas.length > 0;
+          if (sortActiveFirst) {
+            if (hasEta) {
+              activeList.push(info);
+            } else {
+              inactiveList.push(info);
+            }
+          } else {
+            activeList.push(info);
+          }
+        }
+
+        var activeCount = 0;
+        for (i = 0; i < ROUTES.length; i++) {
+          if (routeState[ROUTES[i].route].etas.length > 0) {
+            activeCount++;
+          }
+        }
+
+        var htmlParts = [];
+
+        function appendRouteRow(routeInfo) {
+          var state = routeState[routeInfo.route];
+          var etas = state.etas;
+          var hasBuses = etas.length > 0;
+          var rowClass = hasBuses ? 'bus-row-active' : 'bus-row-inactive';
+          var badgeClass = hasBuses ? 'route-badge route-badge-active' : 'route-badge route-badge-inactive';
+          var destClass = hasBuses ? 'dest-name' : 'dest-name dest-name-inactive';
+          var metaClass = hasBuses ? 'dest-meta' : 'dest-meta dest-meta-inactive';
+          var metaText = routeInfo.bay + ' · ' + routeInfo.note;
+
+          htmlParts.push('<tr class="' + rowClass + '">');
+          htmlParts.push('<td class="col-route"><span class="' + badgeClass + '">' + escapeHtml(routeInfo.route) + '</span></td>');
+          htmlParts.push('<td class="col-dest"><div class="' + destClass + '">往 ' + escapeHtml(state.dest) + '</div><div class="' + metaClass + '">' + escapeHtml(metaText) + '</div></td>');
+
+          if (hasBuses) {
+            htmlParts.push('<td class="col-eta1">' + renderEtaCell(etas[0], true, routeInfo.joint, nowMs) + '</td>');
+            htmlParts.push('<td class="col-eta2">' + renderEtaCell(etas[1], false, routeInfo.joint, nowMs) + '</td>');
+            htmlParts.push('<td class="col-eta3">' + renderEtaCell(etas[2], false, routeInfo.joint, nowMs) + '</td>');
+          } else {
+            var emptyText = '暫無班次';
+            var emptyNote = '';
+            if (!state.hasLoadedOnce && !state.ctbOk && !state.kmbOk) {
+              emptyText = '連線失敗';
+            } else if (!state.ctbOk && !state.kmbOk) {
+              emptyText = '暫無資料';
+            } else if (routeInfo.offNote) {
+              emptyNote = '<span class="eta-empty-note">(' + escapeHtml(routeInfo.offNote) + ')</span>';
+            }
+            htmlParts.push('<td colspan="3" class="eta-empty">' + emptyText + emptyNote + '</td>');
+          }
+          htmlParts.push('</tr>');
+        }
+
+        for (i = 0; i < activeList.length; i++) {
+          appendRouteRow(activeList[i]);
+        }
+
+        if (sortActiveFirst && inactiveList.length > 0) {
+          if (activeList.length > 0) {
+            htmlParts.push('<tr class="bus-row-divider"><td colspan="5">暫無即將到站班次（' + inactiveList.length + ' 條路線）</td></tr>');
+          }
+          for (i = 0; i < inactiveList.length; i++) {
+            appendRouteRow(inactiveList[i]);
+          }
+        }
+
+        var fullHtml = htmlParts.join('');
+        if (fullHtml !== lastTableHtml) {
+          elBusList.innerHTML = fullHtml;
+          lastTableHtml = fullHtml;
+        }
+
+        elSummary.innerHTML = '有車 ' + activeCount + '／' + ROUTES.length + ' 條 · 喚醒自動刷新';
+      }
+
+      function fetchAll(reason) {
+        clearRetryTimer();
+        abortActiveRequests();
+
+        currentFetchId++;
+        var fetchId = currentFetchId;
+        var startMs = new Date().getTime();
+        var cacheBust = '?_t=' + startMs;
+
+        isFetching = true;
+        lastFetchStart = startMs;
+        updateRefreshButton(true);
+        setStatus(reason ? reason + '...' : '更新中...');
+
+        var kmbDone = false;
+        var kmbOk = false;
+        var kmbByRoute = {};
+        var ctbResults = {};
+        var ctbDoneCount = 0;
+        var ctbFailCount = 0;
+        var nextCtbIdx = 0;
+        var ctbInFlight = 0;
+
+        function checkAllComplete() {
+          if (!kmbDone || ctbDoneCount < ROUTES.length) {
+            return;
+          }
+          if (fetchId !== currentFetchId) {
+            return;
+          }
+
+          var nowMs = getNowMs();
+          var localNow = new Date().getTime();
+          var i, info, st, ctbRes, merged;
+          var anySuccess = kmbOk;
+
+          for (i = 0; i < ROUTES.length; i++) {
+            info = ROUTES[i];
+            st = routeState[info.route];
+            ctbRes = ctbResults[info.route];
+            var thisCtbOk = ctbRes && ctbRes.ok;
+            var thisKmbOk = info.joint ? kmbOk : true;
+
+            if (thisCtbOk) {
+              anySuccess = true;
+            }
+
+            if (thisCtbOk || (info.joint && kmbOk)) {
+              merged = mergeEtasForRoute(
+                info,
+                thisCtbOk ? ctbRes.data : null,
+                info.joint && kmbOk ? kmbByRoute[info.route] : null,
+                nowMs
+              );
+              st.etas = merged.etas;
+              st.dest = merged.dest;
+              st.ctbOk = thisCtbOk;
+              st.kmbOk = thisKmbOk;
+              st.updatedAt = localNow;
+              st.hasLoadedOnce = true;
+            } else {
+              st.ctbOk = false;
+              st.kmbOk = false;
+              // Expire old cached data after 5 minutes
+              if (st.updatedAt > 0 && (localNow - st.updatedAt > STALE_DATA_MAX_MS)) {
+                st.etas = [];
+              }
+            }
+          }
+
+          isFetching = false;
+          lastFetchDone = localNow;
+          updateRefreshButton(false);
+
+          var totalFailures = ctbFailCount + (kmbOk ? 0 : 1);
+          if (anySuccess) {
+            lastSuccessTime = localNow;
+          }
+
+          renderTable();
+
+          if (totalFailures === 0) {
+            retryCount = 0;
+            showNotice('');
+            setStatus('更新 ' + formatHkTime(nowMs));
+          } else if (anySuccess) {
+            setStatus('部分更新 ' + formatHkTime(nowMs));
+            if (retryCount < RETRY_DELAYS.length) {
+              scheduleRetry('部分路線連線失敗，');
+            } else {
+              showNotice('部分資料讀取失敗（' + totalFailures + ' 項），將於下次自動更新重試。');
+            }
+          } else {
+            if (retryCount < RETRY_DELAYS.length) {
+              setStatus('連線重試中');
+              scheduleRetry('未能連接伺服器（等待 Wi-Fi 恢復），');
+            } else {
+              setStatus('連線失敗');
+              showNotice('無法連接巴士伺服器，請檢查 Kindle Wi-Fi 連線，或按「刷新」重試。');
+            }
+          }
+        }
+
+        function scheduleRetry(prefix) {
+          var delay = RETRY_DELAYS[retryCount];
+          retryCount++;
+          var secs = Math.round(delay / 1000);
+          showNotice(prefix + secs + ' 秒後自動重試（第 ' + retryCount + '/' + RETRY_DELAYS.length + ' 次）...');
+          clearRetryTimer();
+          retryTimer = setTimeout(function () {
+            retryTimer = null;
+            fetchAll('自動重試');
+          }, delay);
+        }
+
+        // 1. Fetch KMB stop-eta (single request covers 171, 171P, 671, 671X)
+        xhrGetJson(KMB_API_URL + cacheBust, fetchId, function (err, json) {
+          kmbDone = true;
+          if (!err && json && json.data) {
+            kmbOk = true;
+            if (json.generated_timestamp) {
+              updateServerClock(json.generated_timestamp);
+            }
+            var j, row;
+            for (j = 0; j < json.data.length; j++) {
+              row = json.data[j];
+              if (!row || !row.route) {
+                continue;
+              }
+              if (!kmbByRoute[row.route]) {
+                kmbByRoute[row.route] = [];
+              }
+              kmbByRoute[row.route].push(row);
+            }
+          } else {
+            kmbOk = false;
+          }
+          checkAllComplete();
+        });
+
+        // 2. Fetch CTB routes with bounded concurrency (friendly to Kindle browser sockets)
+        function pumpCtbQueue() {
+          while (ctbInFlight < MAX_CONCURRENT_CTB && nextCtbIdx < ROUTES.length) {
+            (function (routeCode) {
+              ctbInFlight++;
+              xhrGetJson(CTB_API_BASE + encodeURIComponent(routeCode) + cacheBust, fetchId, function (err, json) {
+                ctbInFlight--;
+                ctbDoneCount++;
+                if (!err && json && json.data) {
+                  if (json.generated_timestamp) {
+                    updateServerClock(json.generated_timestamp);
+                  }
+                  ctbResults[routeCode] = { ok: true, data: json.data };
+                } else {
+                  ctbFailCount++;
+                  ctbResults[routeCode] = { ok: false, data: null };
+                }
+                if (fetchId === currentFetchId) {
+                  pumpCtbQueue();
+                  checkAllComplete();
+                }
+              });
+            })(ROUTES[nextCtbIdx].route);
+            nextCtbIdx++;
+          }
+        }
+
+        pumpCtbQueue();
+      }
+
+      function triggerWakeRefresh(reason) {
+        var now = new Date().getTime();
+        // Debounce duplicate wake events (e.g. visibilitychange + focus firing together)
+        if (isFetching && (now - lastFetchStart < 4000)) {
+          return;
+        }
+        if (!isFetching && retryCount === 0 && (now - lastFetchDone < 3000)) {
+          return;
+        }
+        retryCount = 0;
+        fetchAll(reason || '喚醒刷新');
+      }
+
+      function addEvent(target, type, handler) {
+        if (!target) {
+          return;
+        }
+        if (target.addEventListener) {
+          target.addEventListener(type, handler, false);
+        } else if (target.attachEvent) {
+          target.attachEvent('on' + type, handler);
+        }
+      }
+
+      function bindEvents() {
+        addEvent(btnRefresh, 'click', function () {
+          retryCount = 0;
+          fetchAll('手動刷新');
+        });
+
+        addEvent(btnSort, 'click', function () {
+          sortActiveFirst = !sortActiveFirst;
+          saveSortPref(sortActiveFirst);
+          updateSortButton();
+          if (lastSuccessTime > 0) {
+            renderTable();
+          }
+        });
+
+        // Wake detection layer 1: standard visibilitychange
+        addEvent(document, 'visibilitychange', function () {
+          if (document.hidden === false || document.visibilityState === 'visible') {
+            triggerWakeRefresh('喚醒刷新');
+          }
+        });
+
+        // Wake detection layer 2: legacy WebKit visibilitychange (older Kindles)
+        addEvent(document, 'webkitvisibilitychange', function () {
+          if (document.webkitHidden === false || document.webkitVisibilityState === 'visible') {
+            triggerWakeRefresh('喚醒刷新');
+          }
+        });
+
+        // Wake detection layer 3: window focus
+        addEvent(window, 'focus', function () {
+          triggerWakeRefresh('喚醒刷新');
+        });
+
+        // Wake detection layer 4: pageshow (bfcache / sleep resume)
+        addEvent(window, 'pageshow', function (evt) {
+          if (evt && evt.persisted) {
+            triggerWakeRefresh('喚醒刷新');
+          }
+        });
+
+        // Wake detection layer 5: Wi-Fi reconnected after Kindle wake
+        addEvent(window, 'online', function () {
+          retryCount = 0;
+          triggerWakeRefresh('網絡已恢復');
+        });
+      }
+
+      function startHeartbeat() {
+        lastHeartbeat = new Date().getTime();
+        setInterval(function () {
+          var now = new Date().getTime();
+          var delta = now - lastHeartbeat;
+          lastHeartbeat = now;
+
+          // Update clock if minute rolled over (only touches DOM when HH:MM changes)
+          if (hasServerTime || lastSuccessTime > 0) {
+            updateClockDisplay();
+          }
+
+          // Wake detection layer 6: wall-clock jump while Kindle was suspended
+          if (delta > WAKE_JUMP_MS) {
+            triggerWakeRefresh('喚醒刷新');
+            return;
+          }
+
+          // Guard against hung XHR across sleep
+          if (isFetching && (now - lastFetchStart > REQUEST_TIMEOUT_MS + 5000)) {
+            fetchAll('逾時重試');
+            return;
+          }
+
+          // Periodic 30-second auto-refresh when awake and visible
+          var isHidden = document.hidden === true || document.webkitHidden === true;
+          if (!isHidden && !isFetching && retryTimer === null && (now - lastFetchDone >= AUTO_REFRESH_MS)) {
+            fetchAll('自動更新');
+          }
+        }, HEARTBEAT_MS);
+      }
+
+      // Boot
+      initRouteState();
+      updateSortButton();
+      updateClockDisplay();
+      bindEvents();
+      startHeartbeat();
+      fetchAll('載入中');
+    })();
+  </script>
+</body>
+</html>
