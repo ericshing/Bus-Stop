@@ -140,30 +140,27 @@
       border: 2px dashed #000000;
     }
 
-    /* Bus table */
+    /* Bus table: 2-column layout (Route badge left, full-width Destination + ETA strip right) */
     .bus-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
     }
 
-    .bus-table td {
+    .bus-row-active > td {
+      padding: 8px 4px;
       border-bottom: 1px solid #333333;
       vertical-align: middle;
-      overflow: hidden;
     }
 
-    .bus-row-active td {
-      padding: 9px 5px;
-    }
-
-    .bus-row-inactive td {
-      padding: 6px 5px;
+    .bus-row-inactive > td {
+      padding: 6px 4px;
       border-bottom: 1px solid #888888;
+      vertical-align: middle;
     }
 
-    .bus-row-divider td {
-      padding: 6px 5px 5px 5px;
+    .bus-row-divider > td {
+      padding: 6px 4px 5px 4px;
       font-size: 16px;
       font-weight: bold;
       color: #222222;
@@ -177,36 +174,70 @@
       text-align: left;
     }
 
-    .col-dest {
+    .col-info {
       text-align: left;
-      padding-left: 6px;
+      padding-left: 8px;
+    }
+
+    /* Nested tables inside right info cell */
+    .info-top {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .info-top td {
+      border: none;
+      padding: 0;
+      vertical-align: baseline;
+    }
+
+    .info-meta-cell {
+      text-align: right;
+      white-space: nowrap;
+      padding-left: 8px;
+    }
+
+    .eta-strip {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 5px;
+    }
+
+    .eta-strip td {
+      border: none;
+      padding: 0;
+      vertical-align: baseline;
+      text-align: left;
+    }
+
+    .eta-cell-1 {
+      width: 38%;
       padding-right: 6px;
     }
 
-    .col-eta1 {
-      width: 142px;
-      text-align: right;
+    .eta-cell-2 {
+      width: 32%;
+      border-left: 1px solid #888888;
+      padding-left: 8px;
+      padding-right: 6px;
     }
 
-    .col-eta2 {
-      width: 118px;
-      text-align: right;
-    }
-
-    .col-eta3 {
-      width: 118px;
-      text-align: right;
+    .eta-cell-3 {
+      width: 30%;
+      border-left: 1px solid #888888;
+      padding-left: 8px;
     }
 
     /* Route badge */
     .route-badge {
       display: inline-block;
       width: 98px;
-      padding: 6px 0;
+      padding: 8px 0;
       text-align: center;
-      font-size: 29px;
+      font-size: 30px;
       font-weight: bold;
-      line-height: 1.1;
+      line-height: 1.05;
       border-radius: 4px;
       font-family: Arial, Helvetica, sans-serif;
     }
@@ -231,9 +262,6 @@
       font-weight: bold;
       line-height: 1.2;
       color: #000000;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .dest-name-inactive {
@@ -243,24 +271,24 @@
     }
 
     .dest-meta {
-      margin-top: 3px;
-      font-size: 15px;
-      color: #222222;
+      font-size: 14px;
+      color: #333333;
       line-height: 1.2;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .dest-meta-inactive {
-      color: #444444;
+    .dest-meta-inline {
+      margin-left: 6px;
+      font-size: 14px;
+      color: #555555;
+      white-space: nowrap;
     }
 
     /* ETA cells */
     .eta-main-1 {
       font-size: 34px;
       font-weight: bold;
-      line-height: 1.08;
+      line-height: 1.05;
       color: #000000;
       white-space: nowrap;
     }
@@ -268,29 +296,31 @@
     .eta-main-sub {
       font-size: 26px;
       font-weight: bold;
-      line-height: 1.12;
+      line-height: 1.1;
       color: #000000;
       white-space: nowrap;
     }
 
     .eta-unit {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: bold;
-      margin-left: 2px;
+      margin-left: 1px;
     }
 
     .eta-arriving {
       display: inline-block;
       padding: 2px 7px;
-      font-size: 25px;
+      font-size: 24px;
       font-weight: bold;
       background-color: #000000;
       color: #ffffff;
       border-radius: 3px;
+      vertical-align: baseline;
     }
 
     .eta-time {
-      margin-top: 3px;
+      display: inline-block;
+      margin-left: 5px;
       font-size: 16px;
       font-weight: bold;
       color: #222222;
@@ -331,20 +361,21 @@
 
     .eta-empty {
       text-align: right;
-      font-size: 19px;
+      font-size: 18px;
       color: #333333;
       white-space: nowrap;
+      padding-left: 8px;
     }
 
     .eta-empty-note {
-      font-size: 15px;
+      font-size: 14px;
       color: #444444;
       margin-left: 4px;
     }
 
     .eta-dash {
       font-size: 22px;
-      color: #666666;
+      color: #777777;
     }
 
     /* Footer */
@@ -385,40 +416,31 @@
         font-size: 15px;
       }
       .col-route {
-        width: 90px;
+        width: 92px;
       }
       .route-badge {
-        width: 82px;
-        font-size: 25px;
-        padding: 5px 0;
+        width: 84px;
+        font-size: 26px;
+        padding: 7px 0;
       }
       .route-badge-inactive {
         font-size: 21px;
         padding: 3px 0;
       }
       .dest-name {
-        font-size: 21px;
+        font-size: 23px;
       }
       .dest-name-inactive {
-        font-size: 18px;
+        font-size: 19px;
       }
-      .dest-meta {
+      .dest-meta, .dest-meta-inline {
         font-size: 13px;
       }
-      .col-eta1 {
-        width: 116px;
-      }
-      .col-eta2 {
-        width: 94px;
-      }
-      .col-eta3 {
-        width: 94px;
-      }
       .eta-main-1 {
-        font-size: 28px;
+        font-size: 30px;
       }
       .eta-main-sub {
-        font-size: 22px;
+        font-size: 23px;
       }
       .eta-unit {
         font-size: 16px;
@@ -428,9 +450,10 @@
       }
       .eta-time {
         font-size: 14px;
+        margin-left: 4px;
       }
       .co-tag, .rmk-tag {
-        font-size: 11px;
+        font-size: 12px;
       }
       .eta-empty {
         font-size: 16px;
@@ -438,7 +461,7 @@
       .eta-empty-note {
         font-size: 13px;
       }
-      .bus-row-divider td {
+      .bus-row-divider > td {
         font-size: 14px;
       }
       .footer {
@@ -475,48 +498,53 @@
         margin-left: 5px;
       }
       .col-route {
-        width: 68px;
+        width: 70px;
+      }
+      .col-info {
+        padding-left: 6px;
       }
       .route-badge {
-        width: 62px;
-        font-size: 20px;
-        padding: 4px 0;
+        width: 64px;
+        font-size: 21px;
+        padding: 6px 0;
       }
       .route-badge-inactive {
         font-size: 17px;
-      }
-      .col-eta1 {
-        width: 88px;
-      }
-      .col-eta2 {
-        width: 72px;
-      }
-      .col-eta3 {
-        width: 72px;
+        padding: 3px 0;
       }
       .dest-name {
-        font-size: 17px;
+        font-size: 19px;
       }
       .dest-name-inactive {
-        font-size: 15px;
+        font-size: 16px;
       }
-      .dest-meta {
+      .dest-meta, .dest-meta-inline {
         font-size: 11px;
       }
+      .eta-cell-2, .eta-cell-3 {
+        padding-left: 5px;
+      }
       .eta-main-1 {
-        font-size: 22px;
+        font-size: 23px;
       }
       .eta-main-sub {
-        font-size: 18px;
+        font-size: 19px;
       }
       .eta-unit {
         font-size: 13px;
       }
       .eta-arriving {
         font-size: 17px;
+        padding: 1px 5px;
       }
       .eta-time {
+        display: block;
+        margin-left: 0;
+        margin-top: 2px;
         font-size: 12px;
+      }
+      .co-tag, .rmk-tag {
+        font-size: 10px;
       }
       .eta-empty {
         font-size: 14px;
@@ -557,14 +585,11 @@
     <table class="bus-table" cellpadding="0" cellspacing="0">
       <colgroup>
         <col class="col-route">
-        <col class="col-dest">
-        <col class="col-eta1">
-        <col class="col-eta2">
-        <col class="col-eta3">
+        <col class="col-info">
       </colgroup>
       <tbody id="bus-list">
         <tr class="bus-row-active">
-          <td colspan="5" style="text-align:center; padding:24px 8px; font-size:16px;">正在讀取城巴及九巴實時到站資料...</td>
+          <td colspan="2" style="text-align:center; padding:24px 8px; font-size:20px;">正在讀取城巴及九巴實時到站資料...</td>
         </tr>
       </tbody>
     </table>
@@ -996,7 +1021,7 @@
         } else {
           var mins = Math.floor(diffSec / 60);
           var cls = isFirst ? 'eta-main-1' : 'eta-main-sub';
-          mainHtml = '<div class="' + cls + '">' + mins + '<span class="eta-unit">分</span></div>';
+          mainHtml = '<span class="' + cls + '">' + mins + '<span class="eta-unit">分</span></span>';
         }
 
         var subParts = [formatHkTime(eta.ms)];
@@ -1011,7 +1036,7 @@
           subParts.push('<span class="rmk-tag">' + escapeHtml(eta.rmk) + '</span>');
         }
 
-        return mainHtml + '<div class="eta-time">' + subParts.join('') + '</div>';
+        return mainHtml + '<span class="eta-time">' + subParts.join('') + '</span>';
       }
 
       function renderTable() {
@@ -1052,18 +1077,23 @@
           var hasBuses = etas.length > 0;
           var rowClass = hasBuses ? 'bus-row-active' : 'bus-row-inactive';
           var badgeClass = hasBuses ? 'route-badge route-badge-active' : 'route-badge route-badge-inactive';
-          var destClass = hasBuses ? 'dest-name' : 'dest-name dest-name-inactive';
-          var metaClass = hasBuses ? 'dest-meta' : 'dest-meta dest-meta-inactive';
           var metaText = routeInfo.bay + ' · ' + routeInfo.note;
 
           htmlParts.push('<tr class="' + rowClass + '">');
           htmlParts.push('<td class="col-route"><span class="' + badgeClass + '">' + escapeHtml(routeInfo.route) + '</span></td>');
-          htmlParts.push('<td class="col-dest"><div class="' + destClass + '">往 ' + escapeHtml(state.dest) + '</div><div class="' + metaClass + '">' + escapeHtml(metaText) + '</div></td>');
+          htmlParts.push('<td class="col-info">');
 
           if (hasBuses) {
-            htmlParts.push('<td class="col-eta1">' + renderEtaCell(etas[0], true, routeInfo.joint, nowMs) + '</td>');
-            htmlParts.push('<td class="col-eta2">' + renderEtaCell(etas[1], false, routeInfo.joint, nowMs) + '</td>');
-            htmlParts.push('<td class="col-eta3">' + renderEtaCell(etas[2], false, routeInfo.joint, nowMs) + '</td>');
+            htmlParts.push('<table class="info-top" cellpadding="0" cellspacing="0"><tr>');
+            htmlParts.push('<td><div class="dest-name">往 ' + escapeHtml(state.dest) + '</div></td>');
+            htmlParts.push('<td class="info-meta-cell"><span class="dest-meta">' + escapeHtml(metaText) + '</span></td>');
+            htmlParts.push('</tr></table>');
+
+            htmlParts.push('<table class="eta-strip" cellpadding="0" cellspacing="0"><tr>');
+            htmlParts.push('<td class="eta-cell-1">' + renderEtaCell(etas[0], true, routeInfo.joint, nowMs) + '</td>');
+            htmlParts.push('<td class="eta-cell-2">' + renderEtaCell(etas[1], false, routeInfo.joint, nowMs) + '</td>');
+            htmlParts.push('<td class="eta-cell-3">' + renderEtaCell(etas[2], false, routeInfo.joint, nowMs) + '</td>');
+            htmlParts.push('</tr></table>');
           } else {
             var emptyText = '暫無班次';
             var emptyNote = '';
@@ -1074,8 +1104,13 @@
             } else if (routeInfo.offNote) {
               emptyNote = '<span class="eta-empty-note">(' + escapeHtml(routeInfo.offNote) + ')</span>';
             }
-            htmlParts.push('<td colspan="3" class="eta-empty">' + emptyText + emptyNote + '</td>');
+            htmlParts.push('<table class="info-top" cellpadding="0" cellspacing="0"><tr>');
+            htmlParts.push('<td><span class="dest-name-inactive">往 ' + escapeHtml(state.dest) + '</span><span class="dest-meta-inline">' + escapeHtml(routeInfo.bay) + '</span></td>');
+            htmlParts.push('<td class="eta-empty">' + emptyText + emptyNote + '</td>');
+            htmlParts.push('</tr></table>');
           }
+
+          htmlParts.push('</td>');
           htmlParts.push('</tr>');
         }
 
@@ -1085,7 +1120,7 @@
 
         if (sortActiveFirst && inactiveList.length > 0) {
           if (activeList.length > 0) {
-            htmlParts.push('<tr class="bus-row-divider"><td colspan="5">暫無即將到站班次（' + inactiveList.length + ' 條路線）</td></tr>');
+            htmlParts.push('<tr class="bus-row-divider"><td colspan="2">暫無即將到站班次（' + inactiveList.length + ' 條路線）</td></tr>');
           }
           for (i = 0; i < inactiveList.length; i++) {
             appendRouteRow(inactiveList[i]);
